@@ -19,3 +19,4 @@ data.json
 .vercel
 scripts/verify-run.mjs
 scripts/verify-trash-index.mjs
+scripts/verify-empty-shells.mjs

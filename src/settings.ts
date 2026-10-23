@@ -12,6 +12,7 @@ export interface CopyGuardSettings {
 	enableConflict: boolean;
 	includeNumberedDuplicates: boolean;
 	enableEmpty: boolean;
+	enableEmptyShells: boolean;
 	emptyMinAgeDays: number;
 	emptyExtensions: string[];
 	enableTemp: boolean;
@@ -30,6 +31,7 @@ export const DEFAULT_SETTINGS: CopyGuardSettings = {
 	enableConflict: true,
 	includeNumberedDuplicates: false,
 	enableEmpty: true,
+	enableEmptyShells: true,
 	emptyMinAgeDays: 7,
 	emptyExtensions: ["md"],
 	enableTemp: true,
@@ -70,6 +72,7 @@ export function parseSavedSettings(data: unknown): Partial<CopyGuardSettings> {
 		out.includeNumberedDuplicates = rec.includeNumberedDuplicates;
 	}
 	if (typeof rec.enableEmpty === "boolean") out.enableEmpty = rec.enableEmpty;
+	if (typeof rec.enableEmptyShells === "boolean") out.enableEmptyShells = rec.enableEmptyShells;
 	if (typeof rec.emptyMinAgeDays === "number") out.emptyMinAgeDays = parseDays(rec.emptyMinAgeDays, DEFAULT_SETTINGS.emptyMinAgeDays);
 	if (Array.isArray(rec.emptyExtensions)) {
 		out.emptyExtensions = rec.emptyExtensions.filter((x): x is string => typeof x === "string");
@@ -152,6 +155,15 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 						name: t("enableEmpty"),
 						desc: t("enableEmptyDesc"),
 						control: { type: "toggle", key: "enableEmpty", defaultValue: DEFAULT_SETTINGS.enableEmpty },
+					},
+					{
+						name: t("enableEmptyShells"),
+						desc: t("enableEmptyShellsDesc"),
+						control: {
+							type: "toggle",
+							key: "enableEmptyShells",
+							defaultValue: DEFAULT_SETTINGS.enableEmptyShells,
+						},
 					},
 					{
 						name: t("emptyMinAgeDays"),
@@ -263,6 +275,8 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 			settings.includeNumberedDuplicates = Boolean(value);
 		} else if (key === "enableEmpty") {
 			settings.enableEmpty = Boolean(value);
+		} else if (key === "enableEmptyShells") {
+			settings.enableEmptyShells = Boolean(value);
 		} else if (key === "emptyMinAgeDays") {
 			settings.emptyMinAgeDays = parseDays(value, DEFAULT_SETTINGS.emptyMinAgeDays);
 		} else if (key === "emptyExtensions") {
@@ -420,6 +434,16 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 			.addToggle((toggle) =>
 				toggle.setValue(settings.enableEmpty).onChange(async (value) => {
 					await this.applySetting("enableEmpty", value);
+					await this.plugin.saveSettings();
+				})
+			);
+
+		new Setting(containerEl)
+			.setName(t("enableEmptyShells"))
+			.setDesc(t("enableEmptyShellsDesc"))
+			.addToggle((toggle) =>
+				toggle.setValue(settings.enableEmptyShells).onChange(async (value) => {
+					await this.applySetting("enableEmptyShells", value);
 					await this.plugin.saveSettings();
 				})
 			);

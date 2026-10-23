@@ -97,7 +97,7 @@ export class CompareModal extends Modal {
 			});
 			contentEl.createEl("p", {
 				cls: "copyguard-item-path",
-				text: this.candidate.file.path,
+				text: this.candidate.path,
 			});
 			if (this.candidate.pairPath) {
 				contentEl.createEl("p", {
@@ -118,7 +118,7 @@ export class CompareModal extends Modal {
 
 		const original = this.app.vault.getAbstractFileByPath(pairPath);
 		const copy = this.candidate.file;
-		if (!(original instanceof TFile)) {
+		if (!(original instanceof TFile) || !copy) {
 			contentEl.createEl("p", { cls: "copyguard-desc", text: t("compareReadFailed") });
 			this.addCloseButton();
 			return;

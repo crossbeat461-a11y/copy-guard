@@ -6,6 +6,8 @@ import { openLegalModal } from "./legal";
 import { CompareModal } from "./compareModal";
 import {
 	annotateSameContent,
+	candidateItem,
+	candidatePath,
 	countTrashFiles,
 	moveToTrash,
 	noticeRestoreResult,
@@ -17,12 +19,14 @@ import {
 function typeLabel(type: ScanCandidate["type"]): string {
 	if (type === "conflict") return t("typeConflict");
 	if (type === "empty") return t("typeEmpty");
+	if (type === "shell") return t("typeEmptyShell");
 	return t("typeTemp");
 }
 
 const TYPE_BADGE_CLASS: Record<ScanCandidate["type"], string> = {
 	conflict: "copyguard-badge-conflict",
 	empty: "copyguard-badge-empty",
+	shell: "copyguard-badge-shell",
 	temp: "copyguard-badge-temp",
 };
 
@@ -34,6 +38,7 @@ export class ScanModal extends Modal {
 	private optIncludeConflict: boolean;
 	private optIncludeNumbered: boolean;
 	private optIncludeEmpty: boolean;
+	private optIncludeEmptyShells: boolean;
 	private optIncludeTemp: boolean;
 
 	private resultsEl!: HTMLElement;
@@ -47,6 +52,7 @@ export class ScanModal extends Modal {
 		this.optIncludeConflict = plugin.settings.enableConflict;
 		this.optIncludeNumbered = plugin.settings.includeNumberedDuplicates;
 		this.optIncludeEmpty = plugin.settings.enableEmpty;
+		this.optIncludeEmptyShells = plugin.settings.enableEmptyShells;
 		this.optIncludeTemp = plugin.settings.enableTemp;
 	}
 
@@ -87,6 +93,13 @@ export class ScanModal extends Modal {
 			.setName(t("emptyFiles"))
 			.setDesc(t("emptyFilesDescDays", { days: this.plugin.settings.emptyMinAgeDays }))
 			.addToggle((toggle) => toggle.setValue(this.optIncludeEmpty).onChange((v) => (this.optIncludeEmpty = v)));
+
+		new Setting(contentEl)
+			.setName(t("emptyShells"))
+			.setDesc(t("emptyShellsDesc"))
+			.addToggle((toggle) =>
+				toggle.setValue(this.optIncludeEmptyShells).onChange((v) => (this.optIncludeEmptyShells = v))
+			);
 
 		new Setting(contentEl)
 			.setName(t("tempFiles"))
@@ -173,7 +186,7 @@ export class ScanModal extends Modal {
 		for (let i = 0; i < this.candidates.length; i++) {
 			const candidate = this.candidates[i];
 			if (candidate.sameContent === true) {
-				paths.push(candidate.file.path);
+				paths.push(candidatePath(candidate));
 			}
 		}
 		if (paths.length === 0) {
@@ -189,6 +202,7 @@ export class ScanModal extends Modal {
 		this.candidates = runScan(this.app, this.plugin.settings, {
 			includeConflict: this.optIncludeConflict,
 			includeEmpty: this.optIncludeEmpty,
+			includeEmptyShells: this.optIncludeEmptyShells,
 			includeTemp: this.optIncludeTemp,
 			includeNumberedDuplicates: this.optIncludeNumbered,
 		});
@@ -206,7 +220,7 @@ export class ScanModal extends Modal {
 			return;
 		}
 
-		const groups: ScanCandidate["type"][] = ["conflict", "empty", "temp"];
+		const groups: ScanCandidate["type"][] = ["conflict", "empty", "shell", "temp"];
 		for (const type of groups) {
 			const items = this.candidates.filter((c) => c.type === type);
 			if (items.length === 0) continue;
@@ -230,10 +244,10 @@ export class ScanModal extends Modal {
 	private renderItem(candidate: ScanCandidate): void {
 		const row = this.resultsEl.createDiv({ cls: "copyguard-item" });
 		const checkbox = row.createEl("input", { type: "checkbox" });
-		checkbox.checked = this.selected.has(candidate.file.path);
+		checkbox.checked = this.selected.has(candidatePath(candidate));
 		checkbox.addEventListener("change", () => {
-			if (checkbox.checked) this.selected.add(candidate.file.path);
-			else this.selected.delete(candidate.file.path);
+			if (checkbox.checked) this.selected.add(candidatePath(candidate));
+			else this.selected.delete(candidatePath(candidate));
 			this.updateFooterInfo();
 		});
 
@@ -249,9 +263,9 @@ export class ScanModal extends Modal {
 				text: t("nameOnly"),
 			});
 		}
-		main.createDiv({ cls: "copyguard-item-path", text: candidate.file.path });
+		main.createDiv({ cls: "copyguard-item-path", text: candidatePath(candidate) });
 		main.createDiv({ cls: "copyguard-item-reason", text: candidate.reason });
-		if (candidate.pairPath) {
+		if (candidate.file && candidate.pairPath) {
 			const actions = row.createDiv({ cls: "copyguard-item-actions" });
 			const compareBtn = actions.createEl("button", {
 				text: t("compareBtn"),
@@ -265,13 +279,19 @@ export class ScanModal extends Modal {
 	}
 
 	private async moveSelected(): Promise<void> {
-		const targets = this.candidates.filter((c) => this.selected.has(c.file.path)).map((c) => c.file);
+		const targets = this.candidates
+			.filter((c) => this.selected.has(candidatePath(c)))
+			.map((c) => candidateItem(c))
+			.filter((item): item is NonNullable<typeof item> => item !== undefined);
 		if (targets.length === 0) return;
 
 		const folder = this.plugin.settings.trashFolderName;
 		const { moved, failed, indexSaved } = await moveToTrash(this.app, folder, targets);
 
-		this.candidates = this.candidates.filter((c) => !this.selected.has(c.file.path) || failed.includes(c.file));
+		this.candidates = this.candidates.filter((c) => {
+			const item = candidateItem(c);
+			return !this.selected.has(candidatePath(c)) || (item !== undefined && failed.includes(item));
+		});
 		this.selected.clear();
 		this.renderResults();
 

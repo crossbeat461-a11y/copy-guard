@@ -8,7 +8,7 @@
 
 **[English](#readme-en)** · **[日本語](#readme-ja)** · **[Deutsch](#readme-de)**
 
-K-Tech Studio plugin that finds **sync-conflict copies**, empty files, and leftover temp files. You review the list, then move only what you approve into a dedicated folder. Deleting is a second step, at your own risk.
+K-Tech Studio plugin that finds **sync-conflict copies**, empty files, empty folders, and leftover temp files. You review the list, then move only what you approve into a dedicated folder. Deleting is a second step, at your own risk.
 
 ---
 
@@ -24,7 +24,8 @@ K-Tech Studio plugin that finds **sync-conflict copies**, empty files, and lefto
 - Restore indexed files from **K-Tech Trash Box** to the original path. If something already occupies that path, restore fails for that file (no overwrite). Files moved before 1.3.0 have no index and cannot be restored to the original path
 - Optional numbered names like `Note 2.md` (off by default — easy to confuse with a real title)
 - Empty (0-byte) files and temp leftovers (`.tmp`, trailing `~`, Office lock files), with a minimum age in days
-- Skips `.icloud` placeholders and files you currently have open
+- Named 0-byte files (any extension) and empty folders, as one extra scan checkbox. No age filter. A folder is empty only when it has no children
+- Skips `.icloud` placeholders, hidden names, the vault root, the quarantine folder, and files you currently have open
 - Moves selected files to **K-Tech Trash Box** (name is configurable)
 - On startup, if that folder has files, asks whether to delete. **Default is keep**
 - UI: Japanese / English / German / Korean / Simplified Chinese / Traditional Chinese (Taiwan) / Spanish / Portuguese from the app language
@@ -74,7 +75,7 @@ MIT
 
 ## 日本語
 
-同期で隣に増えた競合コピー、空ファイル、一時ファイルを点検します。選んだものだけ隔離フォルダへ移します。削除は二段階で、既定は消さないです。ご利用は自己責任です。
+同期で隣に増えた競合コピー、空ファイル、空フォルダ、一時ファイルを点検します。選んだものだけ隔離フォルダへ移します。削除は二段階で、既定は消さないです。ご利用は自己責任です。
 
 ### 使い方
 

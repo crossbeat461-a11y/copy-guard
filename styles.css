@@ -134,6 +134,10 @@
   background-color: var(--color-blue, #3b82c4);
 }
 
+.copyguard-badge-shell {
+  background-color: var(--color-purple, #7c3aed);
+}
+
 .copyguard-badge-temp {
   background-color: var(--color-red, #c0392b);
 }

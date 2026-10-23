@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0
+
+- Scan: one extra checkbox for named 0-byte files (any extension) and empty folders. Review, then move. Deletion stays two-step
+- Empty folders are listed only when they have no children. Vault root, hidden names, open files, and the quarantine folder stay out. A 0-byte file already listed as an aged empty file is not listed twice
+- Restore and empty-quarantine handle empty folders as well as files
+
+### 日本語
+
+- スキャン: 名前だけの0バイトファイル（拡張子は問わない）と空フォルダを、チェック一つで追加。確認してから移動。削除は二段階のまま
+- 空フォルダは子が一つもないときだけ出す。Vaultのルート、隠し名、開いているファイル、隔離フォルダは対象外。経過日数の空ファイルと重なる0バイトは二重に出さない
+- 隔離からの戻しと隔離フォルダの削除も、空フォルダに対応
+
 ## 1.3.0
 
 - Scan: compare each row with the original. Matching bytes show as name-only. Still does not merge

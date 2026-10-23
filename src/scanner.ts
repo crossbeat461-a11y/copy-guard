@@ -3,6 +3,11 @@ import {
 	stripOfficialSyncHyphenConflict,
 	stripProtonDriveSuffixes,
 } from "./conflict-names";
+import {
+	shouldListEmptyFolder,
+	shouldListEmptyShellFile,
+	uniqueTrashDest,
+} from "./empty-shells";
 import { formatAge, t } from "./i18n";
 import type { CopyGuardSettings } from "./settings";
 import {
@@ -12,16 +17,26 @@ import {
 	trashIndexPath,
 } from "./trashIndex";
 
-export type CandidateType = "conflict" | "empty" | "temp";
+export type CandidateType = "conflict" | "empty" | "temp" | "shell";
 
 export interface ScanCandidate {
 	type: CandidateType;
-	file: TFile;
+	path: string;
+	file?: TFile;
+	folder?: TFolder;
 	reason: string;
 	/** For conflicts, the vault-relative path of the original file it was matched against. */
 	pairPath?: string;
 	/** True when pairPath exists and both files have the same bytes. */
 	sameContent?: boolean;
+}
+
+export function candidatePath(c: ScanCandidate): string {
+	return c.path;
+}
+
+export function candidateItem(c: ScanCandidate): TFile | TFolder | undefined {
+	return c.file ?? c.folder;
 }
 
 interface ConflictPattern {
@@ -193,6 +208,31 @@ export function getScopedFiles(app: App, settings: CopyGuardSettings): TFile[] {
 	});
 }
 
+function collectFoldersRecursive(folder: TFolder, out: TFolder[]): void {
+	for (const child of folder.children) {
+		if (child instanceof TFolder) {
+			out.push(child);
+			collectFoldersRecursive(child, out);
+		}
+	}
+}
+
+/** Applies scope + exclude folder settings to every folder except the vault root. */
+export function getScopedFolders(app: App, settings: CopyGuardSettings): TFolder[] {
+	const trash = normalizeFolder(settings.trashFolderName);
+	const excludes = [trash, ...settings.excludeFolders.map(normalizeFolder)];
+	const scopes = settings.scanFolders.map(normalizeFolder);
+	const folders: TFolder[] = [];
+	collectFoldersRecursive(app.vault.getRoot(), folders);
+	return folders.filter((folder) => {
+		const path = folder.path;
+		if (path === "" || path === "/" || path === ".") return false;
+		if (excludes.some((ex) => isWithinFolder(path, ex))) return false;
+		if (scopes.length > 0 && !scopes.some((sc) => isWithinFolder(path, sc))) return false;
+		return true;
+	});
+}
+
 export function scanConflicts(settings: CopyGuardSettings, files: TFile[]): ScanCandidate[] {
 	const candidates: ScanCandidate[] = [];
 	const patterns = CONFLICT_PATTERNS.filter((p) => settings.includeNumberedDuplicates || !p.risky);
@@ -216,6 +256,7 @@ export function scanConflicts(settings: CopyGuardSettings, files: TFile[]): Scan
 			if (pair) {
 				candidates.push({
 					type: "conflict",
+					path: f.path,
 					file: f,
 					reason: `${pattern.label()} → ${t("original")}: ${pair.name}`,
 					pairPath: pair.path,
@@ -225,6 +266,7 @@ export function scanConflicts(settings: CopyGuardSettings, files: TFile[]): Scan
 			if (!pattern.risky) {
 				candidates.push({
 					type: "conflict",
+					path: f.path,
 					file: f,
 					reason: `${pattern.label()} → ${t("noOriginal")}`,
 				});
@@ -248,7 +290,7 @@ function buffersEqual(a: ArrayBuffer, b: ArrayBuffer): boolean {
 /** When a conflict has an original in the same folder, mark whether the bytes match. */
 export async function annotateSameContent(app: App, candidates: ScanCandidate[]): Promise<void> {
 	for (const candidate of candidates) {
-		if (candidate.type !== "conflict" || !candidate.pairPath) continue;
+		if (candidate.type !== "conflict" || !candidate.pairPath || !candidate.file) continue;
 		const pair = app.vault.getAbstractFileByPath(candidate.pairPath);
 		if (!(pair instanceof TFile)) continue;
 		if (candidate.file.stat.size !== pair.stat.size) {
@@ -278,6 +320,7 @@ export function scanEmptyFiles(app: App, settings: CopyGuardSettings, files: TFi
 		.filter((f) => !openPaths.has(f.path))
 		.map((f) => ({
 			type: "empty" as const,
+			path: f.path,
 			file: f,
 			reason: t("emptyFileReason", { age: formatAge(now - f.stat.mtime) }),
 		}));
@@ -295,14 +338,65 @@ export function scanTempFiles(app: App, settings: CopyGuardSettings, files: TFil
 		.filter((f) => !openPaths.has(f.path))
 		.map((f) => ({
 			type: "temp" as const,
+			path: f.path,
 			file: f,
 			reason: t("tempFileReason", { age: formatAge(now - f.stat.mtime) }),
 		}));
 }
 
+export function scanEmptyShells(app: App, settings: CopyGuardSettings, files: TFile[]): ScanCandidate[] {
+	const openPaths = getOpenFilePaths(app);
+	const listed = new Set<string>();
+	const candidates: ScanCandidate[] = [];
+
+	for (const f of files) {
+		if (
+			!shouldListEmptyShellFile({
+				size: f.stat.size,
+				name: f.name,
+				extension: f.extension,
+				isOpen: openPaths.has(f.path),
+				alreadyListed: listed.has(f.path),
+			})
+		) {
+			continue;
+		}
+		listed.add(f.path);
+		candidates.push({
+			type: "shell",
+			path: f.path,
+			file: f,
+			reason: t("emptyShellFileReason"),
+		});
+	}
+
+	for (const folder of getScopedFolders(app, settings)) {
+		if (
+			!shouldListEmptyFolder({
+				path: folder.path,
+				name: folder.name,
+				childCount: folder.children.length,
+				scopes: settings.scanFolders.map(normalizeFolder),
+				excludes: [normalizeFolder(settings.trashFolderName), ...settings.excludeFolders.map(normalizeFolder)],
+			})
+		) {
+			continue;
+		}
+		candidates.push({
+			type: "shell",
+			path: folder.path,
+			folder,
+			reason: t("emptyShellFolderReason"),
+		});
+	}
+
+	return candidates;
+}
+
 export interface RunScanOptions {
 	includeConflict: boolean;
 	includeEmpty: boolean;
+	includeEmptyShells: boolean;
 	includeTemp: boolean;
 	includeNumberedDuplicates: boolean;
 }
@@ -317,6 +411,14 @@ export function runScan(app: App, settings: CopyGuardSettings, options: RunScanO
 	if (options.includeConflict) results.push(...scanConflicts(effectiveSettings, files));
 	if (options.includeEmpty) results.push(...scanEmptyFiles(app, effectiveSettings, files));
 	if (options.includeTemp) results.push(...scanTempFiles(app, effectiveSettings, files));
+	if (options.includeEmptyShells) {
+		const listed = new Set(results.map((c) => c.path));
+		for (const candidate of scanEmptyShells(app, effectiveSettings, files)) {
+			if (listed.has(candidate.path)) continue;
+			listed.add(candidate.path);
+			results.push(candidate);
+		}
+	}
 	return results;
 }
 
@@ -336,12 +438,28 @@ async function ensureFolder(app: App, folderPath: string): Promise<void> {
 	}
 }
 
-/** Ensures the trash folder exists and moves the given files into it, avoiding name collisions. */
+function nextTrashDest(app: App, trashPath: string, item: TFile | TFolder): string {
+	if (item instanceof TFile) {
+		let destName = item.name;
+		let dest = normalizePath(`${trashPath}/${destName}`);
+		let counter = 1;
+		while (app.vault.getAbstractFileByPath(dest)) {
+			destName = `${item.basename} (${counter}).${item.extension}`;
+			dest = normalizePath(`${trashPath}/${destName}`);
+			counter++;
+		}
+		return dest;
+	}
+	const occupied = new Set(app.vault.getAllLoadedFiles().map((f) => f.path));
+	return uniqueTrashDest(occupied, trashPath, item.name);
+}
+
+/** Ensures the trash folder exists and moves the given files or empty folders into it. */
 export async function moveToTrash(
 	app: App,
 	trashFolderName: string,
-	files: TFile[]
-): Promise<{ moved: number; failed: TFile[]; indexSaved: boolean }> {
+	items: Array<TFile | TFolder>
+): Promise<{ moved: number; failed: Array<TFile | TFolder>; indexSaved: boolean }> {
 	const trashPath = normalizeFolder(trashFolderName);
 	const existing = app.vault.getAbstractFileByPath(trashPath);
 	if (!existing) {
@@ -349,26 +467,27 @@ export async function moveToTrash(
 	}
 
 	let moved = 0;
-	const failed: TFile[] = [];
+	const failed: Array<TFile | TFolder> = [];
 	const index = await loadTrashIndex(app, trashFolderName);
 
-	for (const file of files) {
-		if (isTrashIndexPath(file.path, trashFolderName)) continue;
-		const originalPath = file.path;
-		let destName = file.name;
-		let dest = normalizePath(`${trashPath}/${destName}`);
-		let counter = 1;
-		while (app.vault.getAbstractFileByPath(dest)) {
-			destName = `${file.basename} (${counter}).${file.extension}`;
-			dest = normalizePath(`${trashPath}/${destName}`);
-			counter++;
+	for (const item of items) {
+		if (isTrashIndexPath(item.path, trashFolderName)) continue;
+		if (item.path === "" || item.path === "/" || item.path === ".") {
+			failed.push(item);
+			continue;
 		}
+		if (item instanceof TFolder && item.children.length !== 0) {
+			failed.push(item);
+			continue;
+		}
+		const originalPath = item.path;
+		const dest = nextTrashDest(app, trashPath, item);
 		try {
-			await app.fileManager.renameFile(file, dest);
+			await app.fileManager.renameFile(item, dest);
 			index.set(dest, originalPath);
 			moved++;
 		} catch {
-			failed.push(file);
+			failed.push(item);
 		}
 	}
 
@@ -389,6 +508,15 @@ function collectFilesRecursive(folder: TFolder, out: TFile[]): void {
 	}
 }
 
+function collectFoldersIn(folder: TFolder, out: TFolder[]): void {
+	for (const child of folder.children) {
+		if (child instanceof TFolder) {
+			out.push(child);
+			collectFoldersIn(child, out);
+		}
+	}
+}
+
 export function getTrashFolder(app: App, trashFolderName: string): TFolder | null {
 	const abstract = app.vault.getAbstractFileByPath(normalizeFolder(trashFolderName));
 	return abstract instanceof TFolder ? abstract : null;
@@ -402,8 +530,17 @@ function collectUserTrashFiles(app: App, trashFolderName: string): TFile[] {
 	return files.filter((file) => !isTrashIndexPath(file.path, trashFolderName));
 }
 
+function collectUserTrashItems(app: App, trashFolderName: string): Array<TFile | TFolder> {
+	const folder = getTrashFolder(app, trashFolderName);
+	if (!folder) return [];
+	const files = collectUserTrashFiles(app, trashFolderName);
+	const folders: TFolder[] = [];
+	collectFoldersIn(folder, folders);
+	return [...files, ...folders];
+}
+
 export function countTrashFiles(app: App, trashFolderName: string): number {
-	return collectUserTrashFiles(app, trashFolderName).length;
+	return collectUserTrashItems(app, trashFolderName).length;
 }
 
 export async function emptyTrashFolder(app: App, trashFolderName: string): Promise<number> {
@@ -417,6 +554,17 @@ export async function emptyTrashFolder(app: App, trashFolderName: string): Promi
 			deleted++;
 		} catch {
 			/* skip files the app cannot trash */
+		}
+	}
+	const leftoverFolders: TFolder[] = [];
+	collectFoldersIn(folder, leftoverFolders);
+	leftoverFolders.sort((a, b) => b.path.length - a.path.length);
+	for (const leftover of leftoverFolders) {
+		try {
+			await app.fileManager.trashFile(leftover);
+			deleted++;
+		} catch {
+			/* skip folders the app cannot trash */
 		}
 	}
 	const indexFile = app.vault.getAbstractFileByPath(trashIndexPath(trashFolderName));
@@ -439,8 +587,8 @@ export interface RestoreResult {
 }
 
 export async function restoreFromTrash(app: App, trashFolderName: string): Promise<RestoreResult> {
-	const userFiles = collectUserTrashFiles(app, trashFolderName);
-	if (userFiles.length === 0) {
+	const userItems = collectUserTrashItems(app, trashFolderName);
+	if (userItems.length === 0) {
 		return { restored: 0, occupied: 0, failed: 0, unindexed: 0, empty: true };
 	}
 
@@ -454,13 +602,13 @@ export async function restoreFromTrash(app: App, trashFolderName: string): Promi
 		empty: false,
 	};
 
-	for (const file of userFiles) {
-		if (!index.has(file.path)) result.unindexed++;
+	for (const item of userItems) {
+		if (!index.has(item.path)) result.unindexed++;
 	}
 
 	for (const [trashPath, originalPath] of index) {
 		const file = app.vault.getAbstractFileByPath(trashPath);
-		if (!(file instanceof TFile)) {
+		if (!(file instanceof TFile) && !(file instanceof TFolder)) {
 			remaining.delete(trashPath);
 			continue;
 		}
