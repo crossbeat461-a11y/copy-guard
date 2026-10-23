@@ -26,6 +26,7 @@ K-Tech Studio plugin that finds **sync-conflict copies**, empty files, empty fol
 - Empty (0-byte) files and temp leftovers (`.tmp`, trailing `~`, Office lock files), with a minimum age in days
 - Named 0-byte files (any extension) and empty folders, as one extra scan checkbox. No age filter. A folder is empty only when it has no children
 - Skips `.icloud` placeholders, hidden names, the vault root, the quarantine folder, and files you currently have open
+- Register selected files or folders to skip on the next scan (checkbox list in settings; uncheck to include them again)
 - Moves selected files to **K-Tech Trash Box** (name is configurable)
 - On startup, if that folder has files, asks whether to delete. **Default is keep**
 - UI: Japanese / English / German / Korean / Simplified Chinese / Traditional Chinese (Taiwan) / Spanish / Portuguese from the app language

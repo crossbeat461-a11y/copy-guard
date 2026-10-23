@@ -16,6 +16,37 @@ export function isScopedPath(path: string, scopes: string[], excludes: string[])
 	return true;
 }
 
+export function normalizeSkipPath(path: string): string {
+	return normalizeFolderPath(path.trim());
+}
+
+/** Exact path, or anything inside a skipped folder. */
+export function isSkippedPath(path: string, skipPaths: string[]): boolean {
+	return skipPaths.some((skip) => {
+		const s = normalizeSkipPath(skip);
+		if (s === "" || s === "/" || s === ".") return false;
+		return path === s || path.startsWith(`${s}/`);
+	});
+}
+
+export function mergeSkipPaths(existing: string[], added: string[]): string[] {
+	const out = new Set<string>();
+	for (const path of existing) {
+		const n = normalizeSkipPath(path);
+		if (n) out.add(n);
+	}
+	for (const path of added) {
+		const n = normalizeSkipPath(path);
+		if (n && n !== "/" && n !== ".") out.add(n);
+	}
+	return [...out].sort((a, b) => a.localeCompare(b));
+}
+
+export function removeSkipPaths(existing: string[], removed: string[]): string[] {
+	const drop = new Set(removed.map(normalizeSkipPath));
+	return existing.map(normalizeSkipPath).filter((path) => path.length > 0 && !drop.has(path));
+}
+
 export function isHiddenName(name: string): boolean {
 	return name.startsWith(".");
 }

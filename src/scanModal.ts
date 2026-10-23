@@ -4,6 +4,7 @@ import { openBuyMeACoffee } from "./constants";
 import { t } from "./i18n";
 import { openLegalModal } from "./legal";
 import { CompareModal } from "./compareModal";
+import { mergeSkipPaths } from "./empty-shells";
 import {
 	annotateSameContent,
 	candidateItem,
@@ -44,6 +45,7 @@ export class ScanModal extends Modal {
 	private resultsEl!: HTMLElement;
 	private footerInfoEl!: HTMLElement;
 	private selectSameButtonComponent!: { setDisabled: (v: boolean) => void };
+	private skipButtonComponent!: { setDisabled: (v: boolean) => void };
 	private moveButtonComponent!: { setDisabled: (v: boolean) => void };
 
 	constructor(app: App, plugin: CopyGuardPlugin) {
@@ -144,6 +146,15 @@ export class ScanModal extends Modal {
 			})
 			.addButton((btn) => {
 				btn
+					.setButtonText(t("skipFromNextScanBtn"))
+					.setDisabled(true)
+					.onClick(() => {
+						void this.skipSelected();
+					});
+				this.skipButtonComponent = btn;
+			})
+			.addButton((btn) => {
+				btn
 					.setButtonText(t("moveToTrashBtn", { folder: this.plugin.settings.trashFolderName }))
 					.setCta()
 					.setDisabled(true)
@@ -178,6 +189,7 @@ export class ScanModal extends Modal {
 			t("selectedCount", { selected: this.selected.size, total: this.candidates.length })
 		);
 		this.selectSameButtonComponent?.setDisabled(this.sameContentCount() === 0);
+		this.skipButtonComponent?.setDisabled(this.selected.size === 0);
 		this.moveButtonComponent?.setDisabled(this.selected.size === 0);
 	}
 
@@ -276,6 +288,20 @@ export class ScanModal extends Modal {
 				new CompareModal(this.app, candidate).open();
 			});
 		}
+	}
+
+	private async skipSelected(): Promise<void> {
+		const paths = [...this.selected];
+		if (paths.length === 0) {
+			new Notice(t("skipScanNothing"));
+			return;
+		}
+		this.plugin.settings.skipScanPaths = mergeSkipPaths(this.plugin.settings.skipScanPaths, paths);
+		await this.plugin.saveSettings();
+		this.candidates = this.candidates.filter((c) => !this.selected.has(candidatePath(c)));
+		this.selected.clear();
+		this.renderResults();
+		new Notice(t("skippedCount", { count: paths.length }));
 	}
 
 	private async moveSelected(): Promise<void> {

@@ -6,6 +6,9 @@ import {
 	isEmptyFolderChildCount,
 	isHiddenName,
 	isScopedPath,
+	isSkippedPath,
+	mergeSkipPaths,
+	removeSkipPaths,
 	shouldListEmptyFolder,
 	shouldListEmptyShellFile,
 	uniqueTrashDest,
@@ -166,6 +169,27 @@ assert.equal(
 	false
 );
 
+assert.equal(isSkippedPath("Scratch/todo.md", ["Scratch"]), true);
+assert.equal(isSkippedPath("Scratch", ["Scratch"]), true);
+assert.equal(isSkippedPath("Notes/keep.md", ["Scratch"]), false);
+assert.equal(isSkippedPath("Notes/keep.md", ["Notes/keep.md"]), true);
+assert.equal(isSkippedPath("Notes/other.md", ["Notes/keep.md"]), false);
+assert.equal(isSkippedPath("Scratch/todo.md", [""]), false);
+
+assert.deepEqual(mergeSkipPaths(["Scratch"], ["Scratch/todo.md", " Scratch "]), ["Scratch", "Scratch/todo.md"]);
+assert.deepEqual(removeSkipPaths(["Scratch", "Notes/keep.md"], ["Scratch"]), ["Notes/keep.md"]);
+
+assert.equal(
+	shouldListEmptyFolder({
+		path: "Scratch",
+		name: "Scratch",
+		childCount: 0,
+		scopes: [],
+		excludes: ["Scratch"],
+	}),
+	false
+);
+
 const occupied = new Set(["K-Tech Trash Box/empty", "K-Tech Trash Box/ghost.md"]);
 assert.equal(uniqueTrashDest(occupied, "K-Tech Trash Box", "empty"), "K-Tech Trash Box/empty (1)");
 assert.equal(uniqueTrashDest(occupied, "K-Tech Trash Box", "ghost.md"), "K-Tech Trash Box/ghost (1).md");
@@ -180,6 +204,13 @@ const required: MessageKey[] = [
 	"typeEmptyShell",
 	"emptyShellFileReason",
 	"emptyShellFolderReason",
+	"skipScanHeading",
+	"skipScanDesc",
+	"skipScanEmpty",
+	"skipScanToggleDesc",
+	"skipFromNextScanBtn",
+	"skippedCount",
+	"skipScanNothing",
 ];
 for (const locale of Object.keys(LOCALES) as Array<keyof typeof LOCALES>) {
 	const table = LOCALES[locale];

@@ -9,6 +9,7 @@ export interface CopyGuardSettings {
 	trashFolderName: string;
 	scanFolders: string[];
 	excludeFolders: string[];
+	skipScanPaths: string[];
 	enableConflict: boolean;
 	includeNumberedDuplicates: boolean;
 	enableEmpty: boolean;
@@ -28,6 +29,7 @@ export const DEFAULT_SETTINGS: CopyGuardSettings = {
 	trashFolderName: "K-Tech Trash Box",
 	scanFolders: [],
 	excludeFolders: [],
+	skipScanPaths: [],
 	enableConflict: true,
 	includeNumberedDuplicates: false,
 	enableEmpty: true,
@@ -66,6 +68,9 @@ export function parseSavedSettings(data: unknown): Partial<CopyGuardSettings> {
 	}
 	if (Array.isArray(rec.excludeFolders)) {
 		out.excludeFolders = rec.excludeFolders.filter((x): x is string => typeof x === "string");
+	}
+	if (Array.isArray(rec.skipScanPaths)) {
+		out.skipScanPaths = rec.skipScanPaths.filter((x): x is string => typeof x === "string" && x.trim().length > 0);
 	}
 	if (typeof rec.enableConflict === "boolean") out.enableConflict = rec.enableConflict;
 	if (typeof rec.includeNumberedDuplicates === "boolean") {
@@ -124,6 +129,10 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 						name: t("excludeFolders"),
 						desc: t("excludeFoldersDesc"),
 						control: { type: "textarea", key: "excludeFolders", defaultValue: "" },
+					},
+					{
+						name: t("skipScanHeading"),
+						desc: t("skipScanDesc"),
 					},
 				],
 			},
@@ -233,7 +242,7 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 
 	getControlValue(key: string): unknown {
 		const settings = this.plugin.settings;
-		if (key === "scanFolders" || key === "excludeFolders" || key === "emptyExtensions") {
+		if (key === "scanFolders" || key === "excludeFolders" || key === "skipScanPaths" || key === "emptyExtensions") {
 			return settings[key].join(", ");
 		}
 		return settings[key as CopyGuardSettingKey];
@@ -269,6 +278,8 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 			settings.scanFolders = parseList(String(value));
 		} else if (key === "excludeFolders") {
 			settings.excludeFolders = parseList(String(value));
+		} else if (key === "skipScanPaths") {
+			settings.skipScanPaths = parseList(String(value));
 		} else if (key === "enableConflict") {
 			settings.enableConflict = Boolean(value);
 		} else if (key === "includeNumberedDuplicates") {
@@ -403,6 +414,29 @@ export class CopyGuardSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
+
+		new Setting(containerEl).setName(t("skipScanHeading")).setHeading();
+		containerEl.createEl("p", {
+			text: t("skipScanDesc"),
+			cls: "setting-item-description",
+		});
+		if (settings.skipScanPaths.length === 0) {
+			containerEl.createEl("p", {
+				text: t("skipScanEmpty"),
+				cls: "setting-item-description",
+			});
+		} else {
+			for (const path of [...settings.skipScanPaths]) {
+				new Setting(containerEl).setName(path).setDesc(t("skipScanToggleDesc")).addToggle((toggle) =>
+					toggle.setValue(true).onChange(async (keep) => {
+						if (keep) return;
+						settings.skipScanPaths = settings.skipScanPaths.filter((p) => p !== path);
+						await this.plugin.saveSettings();
+						this.display();
+					})
+				);
+			}
+		}
 
 		new Setting(containerEl).setName(t("conflictHeading")).setHeading();
 

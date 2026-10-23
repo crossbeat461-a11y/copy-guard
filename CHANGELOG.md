@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1
+
+- Scan: select files or folders and register them to skip on the next scan. They are not moved. Settings show each path as a checkbox; uncheck to scan it again
+- A skipped folder also skips everything inside it. Exact file paths skip only that file
+
+### 日本語
+
+- スキャン: ファイルやフォルダを選んで、次回スキャンから除外できる。移動はしない。設定ではパスごとにチェック。外すとまた対象になる
+- 除外したフォルダの中も対象外。ファイルはそのパスだけ
+
 ## 1.4.0
 
 - Scan: one extra checkbox for named 0-byte files (any extension) and empty folders. Review, then move. Deletion stays two-step

@@ -197,7 +197,11 @@ function isWithinFolder(filePath: string, folder: string): boolean {
 /** Applies scope + exclude folder settings to the full file list. */
 export function getScopedFiles(app: App, settings: CopyGuardSettings): TFile[] {
 	const trash = normalizeFolder(settings.trashFolderName);
-	const excludes = [trash, ...settings.excludeFolders.map(normalizeFolder)];
+	const excludes = [
+		trash,
+		...settings.excludeFolders.map(normalizeFolder),
+		...settings.skipScanPaths.map(normalizeFolder),
+	];
 	const scopes = settings.scanFolders.map(normalizeFolder);
 
 	return app.vault.getFiles().filter((file) => {
@@ -220,7 +224,11 @@ function collectFoldersRecursive(folder: TFolder, out: TFolder[]): void {
 /** Applies scope + exclude folder settings to every folder except the vault root. */
 export function getScopedFolders(app: App, settings: CopyGuardSettings): TFolder[] {
 	const trash = normalizeFolder(settings.trashFolderName);
-	const excludes = [trash, ...settings.excludeFolders.map(normalizeFolder)];
+	const excludes = [
+		trash,
+		...settings.excludeFolders.map(normalizeFolder),
+		...settings.skipScanPaths.map(normalizeFolder),
+	];
 	const scopes = settings.scanFolders.map(normalizeFolder);
 	const folders: TFolder[] = [];
 	collectFoldersRecursive(app.vault.getRoot(), folders);
@@ -377,7 +385,11 @@ export function scanEmptyShells(app: App, settings: CopyGuardSettings, files: TF
 				name: folder.name,
 				childCount: folder.children.length,
 				scopes: settings.scanFolders.map(normalizeFolder),
-				excludes: [normalizeFolder(settings.trashFolderName), ...settings.excludeFolders.map(normalizeFolder)],
+				excludes: [
+					normalizeFolder(settings.trashFolderName),
+					...settings.excludeFolders.map(normalizeFolder),
+					...settings.skipScanPaths.map(normalizeFolder),
+				],
 			})
 		) {
 			continue;
