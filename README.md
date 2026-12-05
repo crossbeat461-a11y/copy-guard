@@ -8,7 +8,7 @@
 
 **[English](#readme-en)** · **[日本語](#readme-ja)** · **[Deutsch](#readme-de)**
 
-K-Tech Studio plugin that finds **sync-conflict copies**, empty files, empty folders, and leftover temp files. You review the list, then move only what you approve into a dedicated folder. Deleting is a second step, at your own risk.
+K-Tech Lab plugin that finds **sync-conflict copies**, empty files, empty folders, and leftover temp files. You review the list, then move only what you approve into a dedicated folder. Deleting is a second step, at your own risk.
 
 ---
 
@@ -52,7 +52,7 @@ Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://gi
 
 ### Author
 
-K-Tech Studio
+K-Tech Lab
 
 ### Support
 

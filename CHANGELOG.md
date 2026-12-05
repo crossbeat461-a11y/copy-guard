@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.2 — 2026-12-06
+
+### Changed
+
+- Author display name: K-Tech Studio → **K-Tech Lab** (`manifest.json`, README, legal disclaimers in all UI languages). No behavior changes.
+
+### 日本語
+
+- 作者表記と各言語の免責文を K-Tech Lab に変更（機能変更なし）
+
 ## 1.4.1
 
 - Scan: select files or folders and register them to skip on the next scan. They are not moved. Settings show each path as a checkbox; uncheck to scan it again

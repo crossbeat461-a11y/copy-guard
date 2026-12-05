@@ -159,7 +159,7 @@ const en: Messages = {
 	legalDisclaimer3:
 		"Moves into the quarantine folder, and later deletes, may not be undoable. If you sync (iCloud / Dropbox / Remotely Save, and similar), the same change can spread to other devices.",
 	legalDisclaimer4:
-		"K-Tech Studio is not liable for data loss, sync mismatch, or other damage from using this plugin. The MIT license applies.",
+		"K-Tech Lab is not liable for data loss, sync mismatch, or other damage from using this plugin. The MIT license applies.",
 	legalDisclaimer5:
 		"This is not an official product of Obsidian, Dropbox, Apple, or any other sync service.",
 	legalPrivacyHeading: "Privacy",
@@ -327,7 +327,7 @@ const ja: Messages = {
 	legalDisclaimer3:
 		"隔離フォルダへの移動や、その後の削除は取り消せないことがあります。同期（iCloud / Dropbox / Remotely Save など）を使っている場合、他の端末にも同じ変更が広がることがあります。",
 	legalDisclaimer4:
-		"本プラグインの利用によって生じたデータの消失、同期の不整合、その他の損害について、K-Tech Studio は責任を負いません。詳細は MIT ライセンスに従います。",
+		"本プラグインの利用によって生じたデータの消失、同期の不整合、その他の損害について、K-Tech Lab は責任を負いません。詳細は MIT ライセンスに従います。",
 	legalDisclaimer5:
 		"Obsidian、Dropbox、Apple、その他の同期サービスの公式製品ではありません。",
 	legalPrivacyHeading: "プライバシー",
@@ -499,7 +499,7 @@ const de: Messages = {
 	legalDisclaimer3:
 		"Verschieben in den Quarantäneordner und späteres Löschen sind oft nicht rückgängig zu machen. Bei Sync kann dieselbe Änderung auf andere Geräte gelangen.",
 	legalDisclaimer4:
-		"K-Tech Studio haftet nicht für Datenverlust, Sync-Abweichungen oder andere Schäden. Es gilt die MIT-Lizenz.",
+		"K-Tech Lab haftet nicht für Datenverlust, Sync-Abweichungen oder andere Schäden. Es gilt die MIT-Lizenz.",
 	legalDisclaimer5:
 		"Dies ist kein offizielles Produkt von Obsidian, Dropbox, Apple oder anderen Sync-Diensten.",
 	legalPrivacyHeading: "Datenschutz",
@@ -655,7 +655,7 @@ const ko: Messages = {
 	legalDisclaimer1: "CopyGuard는 있는 그대로 제공됩니다. 사용은 본인 책임입니다.",
 	legalDisclaimer2: "이름과 크기, 원본이 있으면 내용 비교로 판별합니다. 이동·삭제 전에 목록을 확인하세요.",
 	legalDisclaimer3: "격리 폴더 이동·삭제는 되돌리기 어려울 수 있습니다. 동기화 시 다른 기기에도 전파됩니다.",
-	legalDisclaimer4: "K-Tech Studio는 데이터 손실 등에 대해 책임지지 않습니다. MIT 라이선스가 적용됩니다.",
+	legalDisclaimer4: "K-Tech Lab는 데이터 손실 등에 대해 책임지지 않습니다. MIT 라이선스가 적용됩니다.",
 	legalDisclaimer5: "Obsidian, Dropbox, Apple 등의 공식 제품이 아닙니다.",
 	legalPrivacyHeading: "개인정보",
 	legalPrivacy1: "이 Vault 안에서만 동작합니다. 사용 데이터를 수집·전송하지 않습니다.",
@@ -805,7 +805,7 @@ const zhCn: Messages = {
 	legalDisclaimer1: "CopyGuard 按原样提供，无担保。使用自负。",
 	legalDisclaimer2: "凭名称、大小，以及有原文件时的内容比较判断。移动或删除前请自行核对列表。",
 	legalDisclaimer3: "移入隔离文件夹及后续删除可能无法撤销。同步会传播到其他设备。",
-	legalDisclaimer4: "K-Tech Studio 不对数据丢失等负责。适用 MIT 许可证。",
+	legalDisclaimer4: "K-Tech Lab 不对数据丢失等负责。适用 MIT 许可证。",
 	legalDisclaimer5: "非 Obsidian、Dropbox、Apple 等官方产品。",
 	legalPrivacyHeading: "隐私",
 	legalPrivacy1: "仅在本 Vault 内操作。不收集或发送使用数据。",
@@ -955,7 +955,7 @@ const zhTw: Messages = {
 	legalDisclaimer1: "CopyGuard 依現狀提供，無擔保。使用自負。",
 	legalDisclaimer2: "依名稱、大小，以及有原檔時的內容比較判斷。移動或刪除前請自行核對清單。",
 	legalDisclaimer3: "移入隔離資料夾及後續刪除可能無法復原。同步會傳播到其他裝置。",
-	legalDisclaimer4: "K-Tech Studio 不對資料遺失等負責。適用 MIT 授權。",
+	legalDisclaimer4: "K-Tech Lab 不對資料遺失等負責。適用 MIT 授權。",
 	legalDisclaimer5: "非 Obsidian、Dropbox、Apple 等官方產品。",
 	legalPrivacyHeading: "隱私",
 	legalPrivacy1: "僅在此 Vault 內操作。不收集或傳送使用資料。",
@@ -1115,7 +1115,7 @@ const es: Messages = {
 	legalDisclaimer1: "CopyGuard se proporciona tal cual, sin garantía. Uso bajo su responsabilidad.",
 	legalDisclaimer2: "Se juzga por nombres, tamaño y, si hay original, el contenido. Revise la lista antes de mover o eliminar.",
 	legalDisclaimer3: "Mover a cuarentena y eliminar después puede ser irreversible. La sync se propaga.",
-	legalDisclaimer4: "K-Tech Studio no se responsabiliza por pérdida de datos. Aplica la licencia MIT.",
+	legalDisclaimer4: "K-Tech Lab no se responsabiliza por pérdida de datos. Aplica la licencia MIT.",
 	legalDisclaimer5: "No es un producto oficial de Obsidian, Dropbox, Apple u otros servicios de sync.",
 	legalPrivacyHeading: "Privacidad",
 	legalPrivacy1: "Solo opera dentro de este vault en este dispositivo. No recopila datos de uso.",
@@ -1275,7 +1275,7 @@ const pt: Messages = {
 	legalDisclaimer1: "CopyGuard é fornecido como está, sem garantia. Uso por sua conta e risco.",
 	legalDisclaimer2: "Julga-se por nomes, tamanho e, se houver original, o conteúdo. Revise a lista antes de mover ou excluir.",
 	legalDisclaimer3: "Mover para quarentena e excluir depois pode ser irreversível. A sync se propaga.",
-	legalDisclaimer4: "A K-Tech Studio não se responsabiliza por perda de dados. Aplica-se a licença MIT.",
+	legalDisclaimer4: "A K-Tech Lab não se responsabiliza por perda de dados. Aplica-se a licença MIT.",
 	legalDisclaimer5: "Não é produto oficial do Obsidian, Dropbox, Apple ou outros serviços de sync.",
 	legalPrivacyHeading: "Privacidade",
 	legalPrivacy1: "Opera só dentro deste vault neste dispositivo. Não coleta dados de uso.",
