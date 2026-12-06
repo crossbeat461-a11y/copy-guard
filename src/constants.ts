@@ -1,4 +1,4 @@
-export const FUNDING_URL = "https://buymeacoffee.com/k_tech_studio";
+export const FUNDING_URL = "https://buymeacoffee.com/k_tech_lab";
 export const GITHUB_ISSUES_URL = "https://github.com/crossbeat461-a11y/copy-guard/issues";
 export const GITHUB_REPO_URL = "https://github.com/crossbeat461-a11y/copy-guard";
 

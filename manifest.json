@@ -6,6 +6,6 @@
   "description": "Find sync-conflict copies, empty files, empty folders, and leftover temp files. Compare with the original, restore from the trash folder, and delete only after a second confirm.",
   "author": "K-Tech Lab",
   "authorUrl": "https://github.com/crossbeat461-a11y",
-  "fundingUrl": "https://buymeacoffee.com/k_tech_studio",
+  "fundingUrl": "https://buymeacoffee.com/k_tech_lab",
   "isDesktopOnly": false
 }
