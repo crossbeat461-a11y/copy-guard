@@ -1,6 +1,6 @@
 {
   "name": "copy-guard",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Find sync-conflict copies, empty files, empty folders, and leftover temp files, review them, and move only what you approve into a dedicated trash folder before deleting.",
   "main": "main.js",
   "scripts": {
